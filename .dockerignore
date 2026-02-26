@@ -1,0 +1,16 @@
+# Files and folders to exclude from Docker image
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+*.log
+.git
+.gitignore
+*.md
+family_tree.db

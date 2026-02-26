@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة العائلة - النظام المتطور</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+    <div class="bg-glow"></div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <div class="logo-icon"><i class="fa-solid fa-sitemap"></i></div>
+            <div class="logo-text">
+                <h1 class="amiri-font gradient-text">شجرة العائلة</h1>
+                <p class="subtitle cairo-font">جمع وتحقيق وتدقيق <br>فضيلة الشيخ محمد المدني التهامي رحمه الله</p>
+            </div>
+        </div>
+    </header>
+
+    <main id="tree-viewport">
+        <div id="tree-container" style="transform: translate(0px, 0px) scale(1);">
+            <svg id="tree-svg"></svg>
+            <div id="tree-nodes"></div>
+        </div>
+    </main>
+
+    <div class="floating-toolbar glass-panel">
+        <button id="add-root-btn" class="btn btn-glow" title="إضافة الجد الأكبر">
+            <i class="fa-solid fa-plus-circle"></i> تأسيس الشجرة
+        </button>
+        <div id="toolbar-divider" class="divider hidden"></div>
+        <button id="zoom-in-btn" class="btn icon-btn" title="تكبير"><i
+                class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button id="reset-view-btn" class="btn icon-btn" title="المركز"><i class="fa-solid fa-expand"></i></button>
+        <button id="zoom-out-btn" class="btn icon-btn" title="تصغير"><i
+                class="fa-solid fa-magnifying-glass-minus"></i></button>
+    </div>
+
+    <!-- Modal: Form -->
+    <div id="member-form-modal" class="modal hidden">
+        <div class="modal-content premium-glass">
+            <div class="modal-header">
+                <h2 id="form-modal-title" class="amiri-font gradient-text">إضافة فرد جديد</h2>
+                <button class="close-btn"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="member-form">
+                <input type="hidden" id="member-id">
+                <input type="hidden" id="member-parent-id">
+
+                <div class="form-group">
+                    <label for="member-name">الاسم <span class="required">*</span></label>
+                    <input type="text" id="member-name" required placeholder="الاسم الكامل">
+                    <div class="input-focus-line"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="member-title">اللقب / الصفة</label>
+                    <input type="text" id="member-title" placeholder="الصفة المهنية أو العائلية">
+                    <div class="input-focus-line"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="member-birth">سنة الميلاد</label>
+                        <input type="number" id="member-birth" placeholder="مثال: 1950">
+                        <div class="input-focus-line"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-death">سنة الوفاة</label>
+                        <input type="number" id="member-death" placeholder="يترك فارغاً للأحياء">
+                        <div class="input-focus-line"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="member-gender">الجنس</label>
+                    <div class="custom-select">
+                        <select id="member-gender">
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="member-bio">نبذة مختصرة</label>
+                    <textarea id="member-bio" rows="3" placeholder="أدخل نبذة موجزة..."></textarea>
+                    <div class="input-focus-line"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-gold">حفظ السجل</button>
+                    <button type="button" class="btn btn-transparent cancel-btn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Details Wrapper -->
+    <div id="member-details-modal" class="modal hidden">
+        <div class="details-card premium-glass">
+            <button class="close-btn"><i class="fa-solid fa-times"></i></button>
+
+            <div class="details-avatar-wrapper">
+                <div id="detail-avatar" class="details-avatar">
+                    <i id="detail-icon" class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="avatar-ring"></div>
+            </div>
+
+            <div class="details-header-info">
+                <h2 id="detail-name" class="amiri-font gradient-text"></h2>
+                <h3 id="detail-title" class="cairo-font text-muted"></h3>
+            </div>
+
+            <div class="details-body">
+                <div class="info-badge">
+                    <i class="fa-solid fa-star-and-crescent text-gold"></i>
+                    <span id="detail-dates"></span>
+                </div>
+                <div class="bio-scroll-area">
+                    <p id="detail-bio"></p>
+                </div>
+            </div>
+
+            <div class="details-actions">
+                <button id="btn-add-child" class="action-btn btn-emerald" title="إضافة ابن"><i
+                        class="fa-solid fa-user-plus"></i></button>
+                <button id="btn-edit-member" class="action-btn btn-gold-outline" title="تعديل"><i
+                        class="fa-solid fa-pen"></i></button>
+                <button id="btn-delete-member" class="action-btn btn-danger-outline" title="حذف"><i
+                        class="fa-solid fa-trash-can"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="confirm-card premium-glass">
+            <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation text-danger"></i></div>
+            <h2 id="confirm-title" class="amiri-font gradient-text">تأكيد الإجراء</h2>
+            <p id="confirm-message" class="cairo-font text-muted">هل أنت متأكد؟</p>
+            <div class="confirm-actions">
+                <button id="btn-confirm-yes" class="btn btn-danger">نعم، متأكد</button>
+                <button id="btn-confirm-no" class="btn btn-transparent">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة العائلة</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="bg-pattern"></div>
+    <div class="bg-glow"></div>
+
+    <div style="
+        position: fixed;
+        bottom: 18px;
+        right: 22px;
+        z-index: 200;
+        font-family: 'Amiri', serif;
+        font-size: 13px;
+        color: rgba(212, 175, 55, 0.35);
+        text-align: right;
+        pointer-events: none;
+        letter-spacing: 0.3px;
+        line-height: 1.6;
+        user-select: none;
+        transition: opacity 0.4s;
+    " onmouseenter="this.style.color='rgba(212,175,55,0.7)'" onmouseout="this.style.color='rgba(212,175,55,0.35)'"
+        style="pointer-events:auto">
+        برمجة وتطوير<br>العبد الفقير إلى الله<br><strong style="font-size:14px">مهنـد محمد التهامي</strong>
+    </div>
+
+    <header class="glass-header">
+        <div class="logo">
+            <div class="logo-icon"><i class="fa-solid fa-sitemap"></i></div>
+            <div class="logo-text">
+                <h1 class="amiri-font gradient-text">شجرة العائلة</h1>
+                <p class="subtitle cairo-font">جمع وتحقيق وتدقيق<br> فضيلة الشيخ محمد المدني التهامي رحمه الله</p>
+            </div>
+        </div>
+        <div class="header-user">
+            <div class="user-badge" onclick="openProfile()" title="الملف الشخصي"
+                style="cursor:pointer; padding:4px 8px; border-radius:10px; transition:background 0.3s;"
+                onmouseenter="this.style.background='rgba(212,175,55,0.08)'" onmouseleave="this.style.background=''">
+                <div id="user-avatar" class="avatar-sm"><i class="fa-solid fa-user"></i></div>
+                <div>
+                    <div id="user-fullname" class="user-name">...</div>
+                    <div id="user-role-badge" class="role-badge">...</div>
+                </div>
+            </div>
+            <button onclick="doLogout()" class="btn btn-ghost" title="تسجيل الخروج">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </header>
+
+    <main id="tree-viewport">
+        <div id="tree-container" style="transform: translate(0px, 0px) scale(1);">
+            <svg id="tree-svg"></svg>
+            <div id="tree-nodes"></div>
+        </div>
+    </main>
+
+    <!-- Floating Toolbar -->
+    <div class="floating-toolbar glass-panel">
+        <!-- Admin-only buttons -->
+        <button id="add-root-btn" class="btn btn-glow hidden" title="إضافة الجد">
+            <i class="fa-solid fa-plus-circle"></i> تأسيس الشجرة
+        </button>
+        <div id="admin-divider" class="divider hidden"></div>
+        <!-- Common zoom buttons -->
+        <button id="zoom-in-btn" class="btn icon-btn" title="تكبير"><i
+                class="fa-solid fa-magnifying-glass-plus"></i></button>
+        <button id="reset-view-btn" class="btn icon-btn" title="إعادة تعيين"><i class="fa-solid fa-expand"></i></button>
+        <button id="zoom-out-btn" class="btn icon-btn" title="تصغير"><i
+                class="fa-solid fa-magnifying-glass-minus"></i></button>
+        <!-- Divider -->
+        <div class="divider"></div>
+        <!-- User request button -->
+        <button id="user-request-btn" class="btn btn-emerald" title="تقديم طلب">
+            <i class="fa-solid fa-paper-plane"></i> تقديم طلب
+        </button>
+        <!-- Admin notifications -->
+        <button id="admin-notifications-btn" class="btn btn-glow hidden" title="الطلبات المعلقة">
+            <i class="fa-solid fa-bell"></i>
+            <span id="pending-badge" class="badge">0</span>
+        </button>
+        <!-- Search button - visible to all -->
+        <div class="divider"></div>
+        <button class="btn btn-glow" title="بحث وفلترة" onclick="openSearch()">
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+    </div>
+
+    <!-- ================ MODALS ================ -->
+
+    <!-- Member Form (Admin) -->
+    <div id="member-form-modal" class="modal hidden">
+        <div class="modal-content premium-glass">
+            <div class="modal-header">
+                <h2 id="form-modal-title" class="amiri-font gradient-text">إضافة فرد</h2>
+                <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <form id="member-form">
+                <input type="hidden" id="member-id">
+                <input type="hidden" id="member-parent-id">
+                <div class="form-group">
+                    <label>الاسم <span class="req">*</span></label>
+                    <input type="text" id="member-name" required placeholder="الاسم الكامل">
+                </div>
+                <div class="form-group">
+                    <label>اللقب / الصفة</label>
+                    <input type="text" id="member-title" placeholder="مثال: مهندس، دكتور">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>سنة الميلاد</label>
+                        <input type="number" id="member-birth" placeholder="مثال: 1960">
+                    </div>
+                    <div class="form-group">
+                        <label>سنة الوفاة</label>
+                        <input type="number" id="member-death" placeholder="للأموات فقط">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>الجنس</label>
+                    <div class="custom-select">
+                        <select id="member-gender">
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-icon"></i>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>نبذة مختصرة</label>
+                    <textarea id="member-bio" rows="3" placeholder="أدخل نبذة موجزة..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-gold">حفظ السجل</button>
+                    <button type="button" class="btn btn-transparent modal-close">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Member Details -->
+    <div id="member-details-modal" class="modal hidden">
+        <div class="details-card premium-glass">
+            <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            <div class="details-avatar-wrapper">
+                <div id="detail-avatar" class="details-avatar">
+                    <i id="detail-icon" class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="avatar-ring"></div>
+            </div>
+            <div class="details-header-info">
+                <h2 id="detail-name" class="amiri-font gradient-text"></h2>
+                <h3 id="detail-title" class="cairo-font text-muted"></h3>
+            </div>
+            <div class="details-body">
+                <div class="info-badge">
+                    <i class="fa-solid fa-star-and-crescent text-gold"></i>
+                    <span id="detail-dates"></span>
+                </div>
+                <div class="bio-scroll-area">
+                    <p id="detail-bio"></p>
+                </div>
+            </div>
+            <!-- Only visible to Admin -->
+            <div id="admin-member-actions" class="details-actions hidden">
+                <button id="btn-add-child" class="action-btn btn-emerald" title="إضافة ابن">
+                    <i class="fa-solid fa-user-plus"></i>
+                </button>
+                <button id="btn-edit-member" class="action-btn btn-gold-outline" title="تعديل">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button id="btn-delete-member" class="action-btn btn-danger-outline" title="حذف">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Request Modal -->
+    <div id="user-request-modal" class="modal hidden">
+        <div class="modal-content premium-glass">
+            <div class="modal-header">
+                <h2 class="amiri-font gradient-text">تقديم طلب</h2>
+                <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div style="padding: 10px 30px 25px">
+                <div class="request-type-selector">
+                    <button class="req-type-btn active" data-type="new_birth"
+                        onclick="selectReqType('new_birth', this)">
+                        <i class="fa-solid fa-baby"></i>
+                        <span>إضافة مولود</span>
+                        <small>إضافة فرد جديد إلى الشجرة</small>
+                    </button>
+                    <button class="req-type-btn" data-type="death_report" onclick="selectReqType('death_report', this)">
+                        <i class="fa-solid fa-moon"></i>
+                        <span>تبليغ عن وفاة</span>
+                        <small>تسجيل وفاة أحد أفراد العائلة</small>
+                    </button>
+                </div>
+
+                <!-- Birth fields -->
+                <div id="birth-fields">
+                    <div class="form-group">
+                        <label>اسم المولود <span class="req">*</span></label>
+                        <input type="text" id="req-name" placeholder="الاسم الكامل للمولود">
+                    </div>
+                    <div class="form-group">
+                        <label>الأب / أقرب قريب في الشجرة <span class="req">*</span></label>
+                        <div class="custom-select">
+                            <select id="req-parent">
+                                <option value="">-- اختر الأب أو القريب --</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>سنة الميلاد</label>
+                            <input type="number" id="req-birth" placeholder="مثال: 2024">
+                        </div>
+                        <div class="form-group">
+                            <label>الجنس</label>
+                            <div class="custom-select">
+                                <select id="req-gender">
+                                    <option value="male">ذكر</option>
+                                    <option value="female">أنثى</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down select-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات إضافية</label>
+                        <textarea id="req-bio" rows="2" placeholder="أي تفاصيل إضافية..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Death fields -->
+                <div id="death-fields" class="hidden">
+                    <div class="form-group">
+                        <label>الشخص المتوفى <span class="req">*</span></label>
+                        <div class="custom-select">
+                            <select id="req-deceased">
+                                <option value="">-- اختر الشخص --</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down select-icon"></i>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>سنة الوفاة <span class="req">*</span></label>
+                        <input type="number" id="req-death-year" placeholder="مثال: 2024">
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea id="req-death-note" rows="2" placeholder="أي تفاصيل إضافية..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button onclick="submitRequest()" class="btn btn-gold">
+                        <i class="fa-solid fa-paper-plane"></i> إرسال الطلب
+                    </button>
+                    <button class="btn btn-transparent modal-close">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Requests Panel -->
+    <div id="admin-requests-modal" class="modal hidden">
+        <div class="modal-content premium-glass" style="max-width: 650px;">
+            <div class="modal-header">
+                <h2 class="amiri-font gradient-text">لوحة الطلبات</h2>
+                <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div style="padding: 10px 25px 25px">
+                <div class="filter-tabs">
+                    <button class="filter-btn active" onclick="loadRequests('pending', this)">معلقة</button>
+                    <button class="filter-btn" onclick="loadRequests('approved', this)">مقبولة</button>
+                    <button class="filter-btn" onclick="loadRequests('rejected', this)">مرفوضة</button>
+                    <button class="filter-btn" onclick="loadRequests('all', this)">الكل</button>
+                </div>
+                <div id="requests-list" class="requests-list">
+                    <div class="empty-state"><i class="fa-solid fa-inbox"></i>
+                        <p>لا توجد طلبات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Requests Panel (User) -->
+    <div id="my-requests-modal" class="modal hidden">
+        <div class="modal-content premium-glass" style="max-width: 580px;">
+            <div class="modal-header">
+                <h2 class="amiri-font gradient-text">طلباتي</h2>
+                <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            </div>
+            <div style="padding: 10px 25px 25px">
+                <div id="my-requests-list" class="requests-list">
+                    <div class="empty-state"><i class="fa-solid fa-inbox"></i>
+                        <p>لا توجد طلبات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm -->
+    <div id="confirm-modal" class="modal hidden">
+        <div class="confirm-card premium-glass">
+            <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h2 id="confirm-title" class="amiri-font gradient-text">تأكيد</h2>
+            <p id="confirm-message" class="cairo-font text-muted"></p>
+            <div class="confirm-actions">
+                <button id="btn-confirm-yes" class="btn btn-danger">نعم، متأكد</button>
+                <button id="btn-confirm-no" class="btn btn-transparent">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Password Confirm Modal -->
+    <div id="admin-pw-modal" class="modal hidden">
+        <div class="confirm-card premium-glass">
+            <div class="confirm-icon" style="color: var(--gold);">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 id="pw-modal-title" class="amiri-font gradient-text">تأكيد الهوية</h2>
+            <p id="pw-modal-desc" class="cairo-font text-muted" style="margin-bottom: 18px;"></p>
+            <div style="text-align: right; margin-bottom: 18px;">
+                <label style="display:block; font-size:13px; color:var(--muted); margin-bottom:6px;">كلمة مرور
+                    المدير</label>
+                <div style="position:relative;">
+                    <input type="password" id="pw-modal-input" placeholder="أدخل كلمة المرور للتأكيد"
+                        style="width:100%; padding:11px 14px 11px 42px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:10px; color:var(--text); font-family:'Cairo',sans-serif; font-size:14px;"
+                        onkeydown="if(event.key==='Enter') document.getElementById('pw-modal-confirm-btn').click()">
+                    <i class="fa-solid fa-lock"
+                        style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:15px;"></i>
+                </div>
+                <p id="pw-modal-error" style="color:#FCA5A5; font-size:12px; margin-top:6px; display:none;">
+                    <i class="fa-solid fa-circle-exclamation"></i> كلمة المرور غير صحيحة
+                </p>
+            </div>
+            <div class="confirm-actions">
+                <button id="pw-modal-confirm-btn" class="btn btn-gold" style="border-radius:10px; padding:10px 22px;">
+                    <i class="fa-solid fa-check"></i> تأكيد
+                </button>
+                <button id="pw-modal-cancel-btn" class="btn btn-transparent" style="border-radius:10px;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Profile Modal ===== -->
+    <div id="profile-modal" class="modal hidden">
+        <div class="modal-content premium-glass" style="max-width:520px;">
+            <div class="modal-header">
+                <h2 class="amiri-font gradient-text">الملف الشخصي</h2>
+                <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+            </div>
+
+            <!-- Profile Tabs -->
+            <div style="display:flex; gap:6px; padding:0 28px 16px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <button class="filter-btn active" id="ptab-info" onclick="switchProfileTab('info')">المعلومات</button>
+                <button class="filter-btn" id="ptab-pw" onclick="switchProfileTab('pw')">كلمة المرور</button>
+                <button class="filter-btn hidden" id="ptab-users" onclick="switchProfileTab('users')">إدارة
+                    المستخدمين</button>
+            </div>
+
+            <!-- Tab: Info -->
+            <div id="profile-tab-info" style="padding:20px 28px 28px;">
+                <div style="text-align:center; margin-bottom:22px;">
+                    <div
+                        style="width:72px;height:72px;border-radius:50%;background:var(--gold-gradient);color:#040b17;display:inline-flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 6px 18px var(--gold-glow);">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div id="profile-username-display" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
+                    <div id="profile-role-display" style="margin-top:4px;"></div>
+                    <div id="profile-joined-display" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
+                </div>
+                <div id="profile-info-err" class="error-msg"
+                    style="display:none; background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px;">
+                </div>
+                <div id="profile-info-ok"
+                    style="display:none; background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px;">
+                </div>
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <input type="text" id="profile-fullname-input" placeholder="أدخل اسمك الكامل">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-gold" onclick="saveProfile()"><i class="fa-solid fa-floppy-disk"></i>
+                        حفظ</button>
+                </div>
+            </div>
+
+            <!-- Tab: Change Password -->
+            <div id="profile-tab-pw" style="padding:20px 28px 28px; display:none;">
+                <div id="profile-pw-err"
+                    style="display:none; background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px;">
+                </div>
+                <div id="profile-pw-ok"
+                    style="display:none; background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.4);color:#6EE7B7;padding:10px;border-radius:8px;font-size:13px;margin-bottom:12px;">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور الحالية</label>
+                    <input type="password" id="pw-current" placeholder="أدخل كلمة المرور الحالية">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور الجديدة</label>
+                    <input type="password" id="pw-new" placeholder="6 أحرف على الأقل">
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور الجديدة</label>
+                    <input type="password" id="pw-confirm" placeholder="أعد إدخال كلمة المرور الجديدة">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-gold" onclick="savePassword()"><i class="fa-solid fa-key"></i> تغيير كلمة
+                        المرور</button>
+                </div>
+            </div>
+
+            <!-- Tab: User Management (Admin only) -->
+            <div id="profile-tab-users" style="padding:16px 28px 28px; display:none;">
+                <div id="users-list-container" class="requests-list" style="max-height:340px;">
+                    <div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i>
+                        <p>جاري التحميل...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Search & Filter Panel ===== -->
+    <div id="search-modal" class="modal hidden">
+        <div class="modal-content premium-glass" style="max-width:560px; padding:0; overflow:hidden;">
+
+            <!-- Search Header -->
+            <div style="padding:22px 26px 18px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                    <h2 class="amiri-font gradient-text" style="margin:0;">البحث والفلترة</h2>
+                    <button class="close-btn modal-close"><i class="fa-solid fa-times"></i></button>
+                </div>
+                <!-- Text search -->
+                <div style="position:relative;">
+                    <i class="fa-solid fa-magnifying-glass"
+                        style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;"></i>
+                    <input type="text" id="search-q" placeholder="ابحث بالاسم أو اللقب أو النبذة..."
+                        style="width:100%;padding:11px 42px 11px 14px;background:rgba(0,0,0,0.35);border:1px solid rgba(212,175,55,0.2);border-radius:12px;color:var(--text);font-family:'Cairo',sans-serif;font-size:14px;direction:rtl;"
+                        oninput="triggerSearch()">
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div
+                style="padding:16px 26px; border-bottom:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; gap:14px;">
+
+                <!-- Status -->
+                <div>
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">الحالة</div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                        <button class="filter-chip active" data-filter="status" data-val=""
+                            onclick="setChip(this)">الكل</button>
+                        <button class="filter-chip" data-filter="status" data-val="alive" onclick="setChip(this)"><i
+                                class="fa-solid fa-heart-pulse"></i> أحياء</button>
+                        <button class="filter-chip" data-filter="status" data-val="dead" onclick="setChip(this)"><i
+                                class="fa-solid fa-moon"></i> متوفون</button>
+                    </div>
+                </div>
+
+                <!-- Birth year range -->
+                <div>
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:7px;">نطاق سنة الميلاد</div>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <input type="number" id="filter-birth-from" placeholder="من" min="1800" max="2100"
+                            style="flex:1;padding:8px 10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;"
+                            oninput="triggerSearch()">
+                        <span style="color:var(--muted);">—</span>
+                        <input type="number" id="filter-birth-to" placeholder="إلى" min="1800" max="2100"
+                            style="flex:1;padding:8px 10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text);font-family:'Cairo',sans-serif;font-size:13px;"
+                            oninput="triggerSearch()">
+                        <button onclick="clearYearFilter()" title="مسح"
+                            style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:4px;"><i
+                                class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div style="padding:14px 26px 24px;">
+                <div id="search-stats" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
+                <div id="search-results"
+                    style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+                    <div class="empty-state" style="padding:30px 0;">
+                        <i class="fa-solid fa-magnifying-glass" style="font-size:28px;"></i>
+                        <p>ابدأ البحث أو اختر فلتراً</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

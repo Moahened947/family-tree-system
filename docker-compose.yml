@@ -1,0 +1,38 @@
+services:
+
+  # ─────────────────────────────────────────────────────
+  # شجرة العائلة — Web App (Flask + Static files)
+  # ─────────────────────────────────────────────────────
+  web:
+    build: .
+    container_name: family-tree-app
+    restart: unless-stopped
+
+    ports:
+      - "5000:5000"        # http://localhost:5000
+
+    volumes:
+      # Persist SQLite database outside the container
+      - db_data:/data
+
+    # Load all sensitive config from .env file
+    env_file:
+      - .env
+
+    # Override DB path to point to Docker volume
+    environment:
+      - DB_PATH=/data/family_tree.db
+
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/auth/me')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+# ─────────────────────────────────────────────────────
+# Named volume — preserves DB across container restarts
+# ─────────────────────────────────────────────────────
+volumes:
+  db_data:
+    driver: local

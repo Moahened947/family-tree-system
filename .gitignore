@@ -1,0 +1,28 @@
+# ───────────── Python ─────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.egg-info/
+dist/
+build/
+
+# ───────────── Database ─────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ───────────── Secrets ─────────────
+.env
+# (keep .env.example — it's safe to commit)
+
+# ───────────── Logs ─────────────
+*.log
+logs/
+
+# ───────────── OS ─────────────
+.DS_Store
+Thumbs.db
+desktop.ini

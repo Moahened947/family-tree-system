@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شجرة العائلة - تسجيل الدخول</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #070d19;
+            --gold: #D4AF37;
+            --gold-gradient: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+            --emerald: #10B981;
+            --surface: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(212, 175, 55, 0.25);
+            --text: #F8FAFC;
+            --muted: #94A3B8;
+            --danger: #EF4444;
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:
+                radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.09) 0%, transparent 60%),
+                url('data:image/svg+xml;utf8,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="%23D4AF37" fill-opacity="0.015"><path d="M30 0l15 15-15 15L15 15zM0 30l15 15-15 15-15-15z"/></g></svg>');
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-logo .icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gold-gradient);
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 38px;
+            color: var(--bg);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.3);
+            margin-bottom: 12px;
+        }
+
+        .auth-logo h1 {
+            font-family: 'Amiri', serif;
+            font-size: 28px;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .auth-logo p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .auth-card {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            padding: 9px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(212, 175, 55, 0.5);
+        }
+
+        .input-icon {
+            position: relative;
+        }
+
+        .input-icon i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .input-icon input {
+            padding-left: 42px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--gold-gradient);
+            border: none;
+            border-radius: 10px;
+            color: var(--bg);
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 5px;
+        }
+
+        .btn-submit:hover {
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .error-msg {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #FCA5A5;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .success-msg {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6EE7B7;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-msg.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-logo">
+            <div class="icon"><i class="fa-solid fa-sitemap"></i></div>
+            <h1>شجرة العائلة</h1>
+            <p>جمع وتحقيق وتدقيق<br> فضيلة الشيخ محمد المدني التهامي رحمه الله</p>
+        </div>
+        <div class="auth-card">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">تسجيل الدخول</button>
+                <button class="tab-btn" onclick="switchTab('register')">حساب جديد</button>
+            </div>
+
+            <!-- Login Tab -->
+            <div class="tab-panel active" id="tab-login">
+                <div class="error-msg" id="login-error"></div>
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="login-username" placeholder="أدخل اسم المستخدم">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="login-password" placeholder="أدخل كلمة المرور"
+                            onkeydown="if(event.key==='Enter') doLogin()">
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="doLogin()">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> دخول
+                </button>
+            </div>
+
+            <!-- Register Tab -->
+            <div class="tab-panel" id="tab-register">
+                <div class="error-msg" id="reg-error"></div>
+                <div class="success-msg" id="reg-success"></div>
+                <div class="form-group">
+                    <label>الاسم الكامل</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-id-card"></i>
+                        <input type="text" id="reg-fullname" placeholder="اسمك الكامل">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-user"></i>
+                        <input type="text" id="reg-username" placeholder="اختر اسم مستخدم">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور (6 أحرف على الأقل)</label>
+                    <div class="input-icon">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="reg-password" placeholder="اختر كلمة مرور قوية">
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="doRegister()">
+                    <i class="fa-solid fa-user-plus"></i> تسجيل
+                </button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach((b, i) => {
+                b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+            });
+            document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+            document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+        }
+
+        async function doLogin() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errEl = document.getElementById('login-error');
+            errEl.classList.remove('show');
+            if (!username || !password) { errEl.textContent = 'يرجى ملء جميع الحقول'; errEl.classList.add('show'); return; }
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) { errEl.textContent = data.error; errEl.classList.add('show'); return; }
+                window.location.href = '/tree';
+            } catch (e) {
+                errEl.textContent = 'حدث خطأ في الاتصال بالخادم'; errEl.classList.add('show');
+            }
+        }
+
+        async function doRegister() {
+            const full_name = document.getElementById('reg-fullname').value.trim();
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value.trim();
+            const errEl = document.getElementById('reg-error');
+            const succEl = document.getElementById('reg-success');
+            errEl.classList.remove('show'); succEl.classList.remove('show');
+            if (!full_name || !username || !password) { errEl.textContent = 'يرجى ملء جميع الحقول'; errEl.classList.add('show'); return; }
+
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, full_name })
+                });
+                const data = await res.json();
+                if (!res.ok) { errEl.textContent = data.error; errEl.classList.add('show'); return; }
+                succEl.textContent = 'تم التسجيل بنجاح! يمكنك الآن تسجيل الدخول.'; succEl.classList.add('show');
+                setTimeout(() => switchTab('login'), 1500);
+            } catch (e) {
+                errEl.textContent = 'حدث خطأ في الاتصال بالخادم'; errEl.classList.add('show');
+            }
+        }
+
+        // Auto redirect if already logged in
+        fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json()).then(d => {
+            if (d.user) window.location.href = '/tree';
+        });
+    </script>
+</body>
+
+</html>
